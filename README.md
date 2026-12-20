@@ -1,8 +1,9 @@
 # Top9 Instagram 2026
 
-Copia de la versión de producción 6ce524ca publicada el 20 de diciembre de 2026. No contiene credenciales, fotos ni exportaciones de usuarios.
+Copia de la versión de producción publicada el 20 de diciembre de 2026. No contiene credenciales, fotos ni exportaciones de usuarios.
+<img width="1087" height="918" alt="imagen" src="https://github.com/user-attachments/assets/edf2f1fe-5455-4549-a77a-e34de0979a2c" />
 
-## Restauración
+## Como Instalar
 
 1. Desde este directorio, con Node.js 22 o superior, ejecuta `node build.mjs` y `node --test`. Las pruebas usan datos simulados sin consumir crédito.
 2. En Cloudflare Workers, crea un Worker de módulos y sustituye su código por el contenido completo de `top9-cloud.mjs`. También puedes usar `npx wrangler deploy` tras autenticarte en tu propia cuenta.
