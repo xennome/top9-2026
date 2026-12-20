@@ -1,0 +1,56 @@
+const encoder=new TextEncoder()
+const fail=(error,status=422)=>Response.json({error},{status})
+async function sign(value,token){
+ const key=await crypto.subtle.importKey('raw',encoder.encode(token),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+ return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(value))),b=>b.toString(16).padStart(2,'0')).join('')
+}
+const pending=new Map(), cooldown=new Map()
+async function query(origin,name,token,key){
+ try{
+ const data=rank(await collect(name,token).catch(e=>{if(e.message.startsWith('Consulta fallida'))throw e;throw Error('Consulta fallida. No se pudo contactar con Apify.')}))
+ const until=Date.now()+3600000
+ await Promise.all(data.top.map(async p=>{
+ const url=p.image
+ const sig=await sign(until+'|'+url,token)
+ p.image='/photo?'+new URLSearchParams({until,url,sig})
+ }))
+ const body={name,...data}
+ await caches.default.put(key,Response.json(body,{headers:{'Cache-Control':'public, max-age=1800'}})).catch(()=>{})
+ return body
+ }finally{pending.delete(name)}
+}
+export default {async fetch(req,env){
+ const {origin,pathname,searchParams:s}=new URL(req.url)
+ if(pathname==='/'&&req.method==='GET')return new Response(HTML,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",'Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Robots-Tag':'noindex, nofollow'}})
+ if(pathname!=='/photo'&&pathname!=='/api/top9')return new Response(null,{status:404})
+ const token=env.APIFY_TOKEN
+ if(!token)return fail('Conexión con Apify pendiente de activación.',503)
+ let step=1
+ try{
+ if(pathname==='/photo'){
+ const url=s.get('url'),until=s.get('until')
+ if(req.method!=='GET'||!(+until>Date.now())||s.get('sig')!==await sign(until+'|'+url,token))return fail('Imagen caducada',403)
+ const u=new URL(url)
+ if(u.protocol!=='https:'||u.port||u.username||u.password||!/(^|\.)(cdninstagram\.com|fbcdn\.net|apifyusercontent\.com)$/.test(u.hostname))return fail('Imagen no admitida',403)
+ const r=await fetch(u,{redirect:'manual'})
+ const mime=r.headers.get('content-type')?.split(';')[0]
+ if(!r.ok||!['image/jpeg','image/webp','image/png','image/avif'].includes(mime))return fail('Sin portada',502)
+ return new Response(r.body,{headers:{'Content-Type':mime,'Cache-Control':'private, max-age=900','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}})
+ }
+ if(req.method!=='POST'||req.headers.get('Origin')!==origin||req.headers.get('Content-Type')!=='application/json'||Number(req.headers.get('content-length'))>256)return fail('Solicitud no válida',403)
+ const name=input((await req.json()).name).username[0]
+ const key=origin+'/cache2026/'+name
+ step=2;const cached=await caches.default.match(key)
+ if(cached)return Response.json(await cached.json())
+ if(!pending.has(name)){
+ const ip=await sign('limit|'+(req.headers.get('CF-Connecting-IP')||'local'),token)
+ step=3;const now=Date.now()
+ if(cooldown.get(ip)>now||await caches.default.match(origin+'/wait/'+ip))return fail('Espera un minuto para volver a consultar.',429)
+ for(const [k,v] of cooldown)if(v<now)cooldown.delete(k)
+ cooldown.set(ip,now+60000)
+ await caches.default.put(origin+'/wait/'+ip,new Response('1',{headers:{'Cache-Control':'public,max-age=60'}})).catch(()=>{})
+ step=4;if(!pending.has(name))pending.set(name,query(origin,name,token,key))
+ }
+ return Response.json(await pending.get(name))
+ }catch(e){return fail(/^(No encontramos publicaciones públicas|Usuario incorrecto|Solo hay|Hay likes|Falta una portada|Perfil sin|Se alcanzó|Consulta fallida|El proveedor)/.test(e.message)?e.message:'Consulta interrumpida ('+step+'). Inténtalo más tarde.')}
+}}

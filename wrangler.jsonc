@@ -1,0 +1,12 @@
+{
+  "name": "top9-2026",
+  "main": "top9-cloud.mjs",
+  "compatibility_date": "2026-01-01",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  }
+}

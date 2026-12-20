@@ -1,0 +1,49 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Top9 · Instagram 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1d1d1f;background:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em}header,footer,main{max-width:1120px;margin:auto;padding:0 40px}header,footer,.brand,.stats{display:flex;align-items:center;justify-content:space-between}header{height:80px}.brand{font-size:23px;font-weight:700;letter-spacing:-1.3px;gap:9px}.logo{display:grid;grid-template-columns:repeat(3,6px);gap:2px}.logo i{background:currentColor;width:6px;height:6px;border-radius:2px}.logo i:last-child{background:#0071e3}header span,footer,.small{font-size:13px;color:#68686c}main{display:grid;grid-template-columns: .87fr 1.13fr;align-items:center;gap:7%;min-height:calc(100svh - 152px);padding-block:36px 56px}h1{font-size:clamp(50px,5.5vw,77px);line-height:1.02;letter-spacing:-.068em;margin:0 0 20px;font-weight:700}p{font-size:19px;color:#66666b;line-height:1.42;max-width:355px;margin:0 0 30px}form{max-width:367px}button,input{font:inherit;letter-spacing:inherit}button{cursor:pointer;background:#0071e3;color:white;border:0;border-radius:100px;padding:15px 20px;font-weight:500;transition:background .16s}button:hover{background:#0064ce}button:disabled{opacity:.55;cursor:wait}label{display:flex;border:1px solid #c8c8cf;color:#707077;align-items:center;gap:8px;border-radius:14px;padding:15px 17px}label:focus-within{outline:3px solid #98cbff}input{outline:none;border:none;width:100%;color:#1d1d1f;background:transparent}main:has(figure[hidden]){display:flex;justify-content:center;text-align:center}main:has(figure[hidden]) form,main:has(figure[hidden]) p{margin-inline:auto}main:has(figure[hidden]) h1{margin-top:-32px}form>button{width:100%;margin-top:16px}.small{line-height:1.5;margin:13px auto 0;text-align:center}figure{margin:0;min-width:0}canvas{width:100%;height:auto;display:block;border-radius:21px;background:#f5f5f7}.stats{padding:0 0 14px;gap:12px;font-size:14px;color:#69696c}.stats strong{font-size:17px;color:#1d1d1f}.actions{display:flex;justify-content:center;gap:8px;margin-top:17px}.actions button{background:#f1f6fc;color:#0066c6;font-size:14px;padding:12px 18px}.actions button:hover{background:#dfedff}footer{min-height:72px;border-top:1px solid #ededf0;gap:12px}summary{cursor:pointer}details{position:relative}details div{position:absolute;background:white;z-index:2;padding:18px;border-radius:16px;width:min(330px,85vw);right:0;top:25px;box-shadow:0 6px 40px #0002;line-height:1.55;font-size:15px}#msg[role=alert]{color:#a12716}
+@media(max-width:780px){main{grid-template-columns:1fr;gap:36px;padding:22px 22px 42px;max-width:540px}header,footer{padding:0 22px}header{height:65px}h1{font-size:51px;margin-bottom:12px}h1 br{display:block}p{font-size:17px;margin-bottom:20px}form,p{max-width:none}.stats{font-size:13px}.actions button{padding:12px}footer{flex-wrap:wrap;font-size:12px}canvas{border-radius:16px}}
+</style>
+<header><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>Top9</div><details><summary>Cómo funciona</summary><div>Elegimos las nueve publicaciones de 2026 con más likes visibles y las colocamos de mayor a menor. En caso de empate, aparece antes la más antigua. Usamos la primera imagen de cada carrusel y la portada de cada vídeo. El servicio utiliza Apify y Cloudflare. Los resultados pueden reutilizarse durante 30 minutos. Se necesitan al menos 9 publicaciones con likes visibles. El límite de consulta es de 300 publicaciones. Proyecto independiente de Instagram.</div></details></header>
+<main><section><h1>Tu 2026<br> en 9 fotos.</h1><p>Reúne tus publicaciones de Instagram con más likes en un solo collage.</p>
+<form><label>@ <input aria-label="Usuario de Instagram" required maxlength="31" placeholder="Usuario de Instagram" autocapitalize="none" spellcheck="false" value=""></label>
+
+<button id="go">Generar mi Top 9</button><div class="small" id="msg" aria-live="polite"></div></form></section>
+<figure hidden><div class="stats"><strong id="user"></strong><span id="sum"></span></div><canvas width="1080" height="1080" aria-label="Collage de nueve publicaciones"></canvas><figcaption class="small" id="omitted" hidden></figcaption>
+<div class="actions"><button id="square">Descargar 1:1 ↓</button><button id="story">Descargar Story ↓</button></div></figure></main>
+<footer><span>Top9 · Instagram 2026</span><span id="foot">Sin contraseña de Instagram</span></footer>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),fmt=n=>n.toLocaleString('de-DE')
+let current
+function note(s,error=false){$('#msg').setAttribute('role',error?'alert':'status');$('#msg').textContent=s}
+function paint(){
+ if(!current)return
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1080,1080)
+ const cards=current.top
+ cards.forEach(({img},i)=>{let w=img.naturalWidth,h=img.naturalHeight,d=Math.min(w,h);ctx.drawImage(img,(w-d)/2,(h-d)/2,d,d,i%3*362,Math.floor(i/3)*362,356,356)})
+ $('#user').textContent='@'+current.name;$('#sum').textContent=fmt(current.topLikes)+' likes en el Top 9'
+ const n=current.excluded||0, caption=$('#omitted')
+ caption.hidden=!n
+ caption.textContent=n?'Top 9 de '+current.count+' publicaciones con likes visibles. '+(n===1?'Se ha excluido 1 publicación sin recuento disponible.':'Se han excluido '+n+' publicaciones sin recuento disponible.'):''
+ $('#foot').textContent=n?fmt(current.total)+' likes visibles en '+current.count+' de '+(current.count+n)+' publicaciones':current.count+' publicaciones · '+fmt(current.total)+' likes en 2026'
+ $('figure').hidden=false
+}
+async function load(data){
+ const top=await Promise.all(data.top.map(async p=>{let img=new Image();img.src=p.image;await img.decode().catch(()=>{throw Error('No se pudo cargar una portada. Vuelve a intentarlo.')});return {...p,img}}))
+ current={...data,top};paint()
+}
+function save(vertical){
+ if(!current)return
+ let out=c
+ if(vertical){out=document.createElement('canvas');out.width=1080;out.height=1920;let x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1080,1920);x.fillStyle='#1d1d1f';x.textAlign='center';x.font='bold 72px Arial';x.fillText('Top 9 · 2026',540,320);x.drawImage(c,0,420);x.font='48px Arial';x.fillText('@'+current.name,540,1630,980)}
+ out.toBlob(blob=>{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Top9-2026-'+current.name+(vertical?'-story':'')+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)},'image/jpeg',.96)
+}
+$('#square').onclick=()=>save(false);$('#story').onclick=()=>save(true)
+$('form').onsubmit=async e=>{
+ e.preventDefault();let name=$('input').value.trim().replace(/^@/,'').toLowerCase()
+ if(name===current?.name){paint();note('Collage listo. Elige el formato de descarga.');return}
+ $('#go').disabled=true;note('Buscando tus fotos de 2026. Puede tardar un par de minutos…')
+ try{let res=await fetch('/api/top9',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});let data=await res.json();if(!res.ok)throw Error(data.error);await load(data);note('Collage listo.')}catch(err){note(err.message+' '+(current?'Se conserva el collage anterior.':'')+'',true)}finally{$('#go').disabled=false}
+}
+note('Necesitas al menos 9 publicaciones públicas de 2026 con likes visibles. Enviaremos el usuario a Apify para consultar las publicaciones.')
+</script></html>
+
